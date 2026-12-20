@@ -155,7 +155,7 @@ export abstract class BitcoinBase implements Blockchain {
 
         const status = await confirm({ message: 'Continue to create transaction: ' });
         if (status) {
-            const tx = { coin: this.coin, fee: feeVb, inputs: [] as any[], outputs: [] as any[] };
+            const tx = { coin: this.token, fee: feeVb, inputs: [] as any[], outputs: [] as any[] };
 
             // create input from utxos
             for (const addr of inputAddrs) {

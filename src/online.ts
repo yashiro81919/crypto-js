@@ -25,7 +25,7 @@ async function chooseAccount(dbAccounts: any[]): Promise<BIP32Interface> {
     });
     const row = dbAccounts.find(d => d.name === accountName);
     const xpub_key = row.pub_key;
-    blockchain = helper.getBlockchain(row.coin_type);
+    blockchain = helper.getBlockchain(row.token);
 
     const node = bip32.fromBase58(xpub_key);
 
@@ -120,7 +120,7 @@ async function manageAccount(): Promise<void> {
         blockchain = await helper.chooseChain();
         const name = await input({ message: 'Type account name: ', required: true });
         const pubKey = await input({ message: 'Type bip32 public key: ', required: true });
-        helper.addAccount(name, pubKey, blockchain.coin);
+        helper.addAccount(name, pubKey, blockchain.token);
     } else if (step === 1) {
         const rows = helper.getAllAccounts();
         accountName = await select({

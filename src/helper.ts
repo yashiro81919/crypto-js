@@ -19,6 +19,7 @@ import { Monero } from './chain/monero';
 import { Dash } from './chain/dash';
 import { Tron } from './chain/tron';
 import { HyperEvm } from './chain/hyper-evm';
+import { BitcoinBlake2B } from './chain/bitcoin-blake2b';
 
 export class Helper {
 
@@ -33,6 +34,7 @@ export class Helper {
 
     constructor() {
         this.chainRegistry.push(new Bitcoin(this));
+        this.chainRegistry.push(new BitcoinBlake2B(this));
         this.chainRegistry.push(new Ethereum(this));
         this.chainRegistry.push(new HyperEvm(this));
         this.chainRegistry.push(new Polygon(this));
@@ -95,8 +97,8 @@ export class Helper {
         return blockchain;
     }
 
-    getBlockchain(coinType: string): Blockchain {
-        return this.chainRegistry.find(c => c.coin === coinType)!;
+    getBlockchain(token: string): Blockchain {
+        return this.chainRegistry.find(c => c.token === token)!;
     }
 
     getAllAccounts(): any {
@@ -109,7 +111,7 @@ export class Helper {
     }
 
     aggAllAccounts(): any[] {
-        const stmt = this.db.prepare('select sum(a.balance) balance, a.name, b.coin_type from t_address a inner join t_account b on a.name = b.name group by a.name');
+        const stmt = this.db.prepare('select sum(a.balance) balance, a.name, b.token from t_address a inner join t_account b on a.name = b.name group by a.name');
         return stmt.all();
     }
 
@@ -118,10 +120,10 @@ export class Helper {
         return stmt.all();
     }
 
-    addAccount(name: string, pubKey: string, coinType: string): void {
-        const stmt = this.db.prepare('insert into t_account (name, pub_key, coin_type) values (?, ?, ?)');
+    addAccount(name: string, pubKey: string, token: string): void {
+        const stmt = this.db.prepare('insert into t_account (name, pub_key, token) values (?, ?, ?)');
         pubKey = aes256gcmEncode(Buffer.from(pubKey, 'utf8'), name).toString('hex');
-        stmt.run(name, pubKey, coinType);
+        stmt.run(name, pubKey, token);
     }
 
     deleteAccount(name: string): void {
@@ -345,24 +347,28 @@ export class Helper {
 
         const rows = this.aggAllAccounts();
         const xmr = this.getXmr();
-        rows.push({'coin_type': '128', 'name': 'xmr', balance: xmr});
+        rows.push({'token': 'XMR', 'name': 'xmr', balance: xmr});
         const tokens = this.aggAllTokens();
         console.log(`-----------Total Assets-------------------`);
         rows.forEach(row => {
-            const blockchain = this.getBlockchain(row['coin_type']);
+            const blockchain = this.getBlockchain(row['token']);
             const balance = row['balance'];
             const accName = row['name'];
-            const price = rates[coinMap.get(blockchain.token)!]['usd'];
-            const amount = (balance * price).toFixed(2);
-            total += Number(amount);
-            this.print(blockchain.color, `|${blockchain.chain}|${accName}|${blockchain.token}|${balance}|${price}|${amount}`);
-            tokens.filter(t => t['name'] === accName).forEach(t => {
-                const coinStr = coinMap.get(t['symbol']);
-                const tokenPrice = coinStr ? rates[coinStr]['usd'] : 0;
-                const tokenAmount = (t['balance'] * tokenPrice).toFixed(2);
-                total += Number(tokenAmount);
-                this.print(blockchain.color, `|${blockchain.chain}|${accName}|${t['symbol']}|${t['balance']}|${tokenPrice}|${tokenAmount}`);
-            });
+            // check if have price or not
+            const mapName = coinMap.get(blockchain.token);
+            if (mapName) {
+                const price = rates[mapName]['usd'];
+                const amount = (balance * price).toFixed(2);
+                total += Number(amount);
+                this.print(blockchain.color, `|${blockchain.chain}|${accName}|${blockchain.token}|${balance}|${price}|${amount}`);
+                tokens.filter(t => t['name'] === accName).forEach(t => {
+                    const coinStr = coinMap.get(t['symbol']);
+                    const tokenPrice = coinStr ? rates[coinStr]['usd'] : 0;
+                    const tokenAmount = (t['balance'] * tokenPrice).toFixed(2);
+                    total += Number(tokenAmount);
+                    this.print(blockchain.color, `|${blockchain.chain}|${accName}|${t['symbol']}|${t['balance']}|${tokenPrice}|${tokenAmount}`);
+                });
+            }
         });
         console.log(`------------------------------------------`);
         this.print('255', `Total Balance (BTC): ${(total/btcPrice).toFixed(8)}`);

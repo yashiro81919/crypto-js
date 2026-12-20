@@ -147,7 +147,7 @@ export abstract class EthereumBase implements Blockchain {
 
         const status = await confirm({ message: 'Continue to create transaction: ' });
         if (status) {
-            const tx = { coin: this.coin, fee: feeW.toString(), nonce: nonce, type: type, token: tokenObj.address, input: inputAddr, output: outputAddr, balance: inBalance.toString(), amount: outBalance.toString() };
+            const tx = { coin: this.token, fee: feeW.toString(), nonce: nonce, type: type, token: tokenObj.address, input: inputAddr, output: outputAddr, balance: inBalance.toString(), amount: outBalance.toString() };
             fs.writeFile(this.helper.TX_FILE, JSON.stringify(tx), 'utf8');
         }
     }
