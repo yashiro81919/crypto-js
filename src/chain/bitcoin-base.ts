@@ -210,7 +210,7 @@ export abstract class BitcoinBase implements Blockchain {
         const sequence = 'fdffffff'; // sequence, enable RBF
         for (const input of tx['inputs']) {
             const txId = this.helper.hexToLE(input['txid']); // txid, must be Reverse Byte Order
-            const vout = this.helper.hexToLE(input['vout'].toString(16).padStart(8, '0')); // vout
+            const vout = this.helper.hexToLE(BigInt(input['vout']).toString(16).padStart(8, '0')); // vout
 
             raw += txId + vout;
             raw += `{${input['txid']}}`; // scriptsig size and scriptsig, set placeholder here
@@ -286,7 +286,7 @@ export abstract class BitcoinBase implements Blockchain {
         const sequence = 'fdffffff'; // sequence, enable RBF
         for (const input of tx['inputs']) {
             const txId = this.helper.hexToLE(input['txid']); // txid, must be Reverse Byte Order
-            const vout = this.helper.hexToLE(input['vout'].toString(16).padStart(8, '0')); // vout
+            const vout = this.helper.hexToLE(BigInt(input['vout']).toString(16).padStart(8, '0')); // vout
 
             raw += txId + vout;
             raw += '00'; // scriptsig size, segwit should be 0
@@ -364,7 +364,7 @@ export abstract class BitcoinBase implements Blockchain {
         const sequence = 'fdffffff'; // sequence, enable RBF
         for (const input of tx['inputs']) {
             const txId = this.helper.hexToLE(input['txid']); // txid, must be Reverse Byte Order
-            const vout = this.helper.hexToLE(input['vout'].toString(16).padStart(8, '0')); // vout
+            const vout = this.helper.hexToLE(BigInt(input['vout']).toString(16).padStart(8, '0')); // vout
 
             raw += txId + vout;
             raw += `{${input['txid']}}`; // scriptsig size and scriptsig, set placeholder here
@@ -511,7 +511,7 @@ export abstract class BitcoinBase implements Blockchain {
         const scriptPubkey = this.getHash160Sigwit(input['address']);
         preimage += `1976a914${scriptPubkey}88ac`;
         // Find the input amount
-        preimage += this.helper.hexToLE(input['value'].toString(16).padStart(16, '0'));
+        preimage += this.helper.hexToLE(BigInt(input['value']).toString(16).padStart(16, '0'));
         // Grab the sequence for the input we're signing
         preimage += sequence;
         // Serialize and hash all the outputs
@@ -541,7 +541,7 @@ export abstract class BitcoinBase implements Blockchain {
         const scriptPubkey = this.getHash160Legacy(input['address']);
         preimage += `1976a914${scriptPubkey}88ac`;
         // Find the input amount
-        preimage += this.helper.hexToLE(input['value'].toString(16).padStart(16, '0'));
+        preimage += this.helper.hexToLE(BigInt(input['value']).toString(16).padStart(16, '0'));
         // Grab the sequence for the input we're signing
         preimage += sequence;
         // Serialize and hash all the outputs
