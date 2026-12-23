@@ -89,7 +89,8 @@ async function account(): Promise<void> {
             message: 'Choose your action: ', choices: [
                 { value: 0, name: 'search' },
                 { value: 1, name: 'change account' },
-                { value: 2, name: 'exit' }
+                { value: 2, name: 'sign transaction with private key' },
+                { value: 3, name: 'exit' }
             ]
         });
 
@@ -98,6 +99,9 @@ async function account(): Promise<void> {
         } else if (step === 1) {
             root = await changeAccount();
         } else if (step === 2) {
+            await sign();
+        } else if (step === 3) {
+            fs.unlink(privateKeysFilePath);
             return;
         }
     }
@@ -116,7 +120,6 @@ async function sign(): Promise<void> {
     console.log(`Current Blockchain is: [${blockchain.chain}]`);
     console.log("----------------------------------");
     blockchain.sign(tx, keyMap);
-    fs.unlink(privateKeysFilePath);
 }
 
 async function main(): Promise<void> {
@@ -129,19 +132,16 @@ async function main(): Promise<void> {
     const step = await select({
         message: 'Choose your action: ', choices: [
             { value: 0, name: 'check account private key' },
-            { value: 1, name: 'sign transaction with private key' },
-            { value: 2, name: 'generate new seed' },
-            { value: 3, name: 'exit' }
+            { value: 1, name: 'generate new seed' },
+            { value: 2, name: 'exit' }
         ]
     });
 
     if (step === 0) {
         await account();
     } else if (step === 1) {
-        await sign();
-    } else if (step === 2) {
         await generateSeed();
-    } else if (step === 3) {
+    } else if (step === 2) {
         return;
     }
 }
