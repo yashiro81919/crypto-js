@@ -192,13 +192,6 @@ export abstract class BitcoinBase implements Blockchain {
         console.log(`size: ${size} bytes`);
         console.log('----------------------------------');
 
-        // loop all input and get all addresses
-        // remove duplicate addresses
-        const addresses = new Set<string>();
-        for (const addr of tx['inputs']) {
-            addresses.add(addr['address']);
-        }
-
         let raw = '';
 
         const version = '01000000';
@@ -234,7 +227,7 @@ export abstract class BitcoinBase implements Blockchain {
         for (const input of tx['inputs']) {
             const privateKey = keyMap.get(input['address']);
             if (!privateKey) {
-                console.log(`Private Key not found`);
+                console.log(`Private Key not found for address: ${input['address']}`);
                 return;
             }
 
@@ -263,13 +256,6 @@ export abstract class BitcoinBase implements Blockchain {
         console.log(`calculated fee: ${this.helper.bigIntDivide(BigInt(fee), this.satoshi)} ${this.token}`);
         console.log(`vSize: ${vSize} vbytes`);
         console.log('----------------------------------');
-
-        // loop all input and get all addresses
-        // remove duplicate addresses
-        const addresses = new Set<string>();
-        for (const addr of tx['inputs']) {
-            addresses.add(addr['address']);
-        }
 
         let raw = '';
 
@@ -313,7 +299,7 @@ export abstract class BitcoinBase implements Blockchain {
         for (const input of tx['inputs']) {
             const privateKey = keyMap.get(input['address']);
             if (!privateKey) {
-                console.log(`Private Key not found`);
+                console.log(`Private Key not found for address: ${input['address']}`);
                 return;
             }            
 
@@ -343,13 +329,6 @@ export abstract class BitcoinBase implements Blockchain {
         console.log(`calculated fee: ${this.helper.bigIntDivide(BigInt(fee), this.satoshi)} ${this.token}`);
         console.log(`size: ${size} bytes`);
         console.log('----------------------------------');
-
-        // loop all input and get all addresses
-        // remove duplicate addresses
-        const addresses = new Set<string>();
-        for (const addr of tx['inputs']) {
-            addresses.add(addr['address']);
-        }
 
         let raw = '';
 
@@ -393,7 +372,7 @@ export abstract class BitcoinBase implements Blockchain {
         for (const input of tx['inputs']) {
             const privateKey = keyMap.get(input['address']);
             if (!privateKey) {
-                console.log(`Private Key not found`);
+                console.log(`Private Key not found for address: ${input['address']}`);
                 return;
             }
 

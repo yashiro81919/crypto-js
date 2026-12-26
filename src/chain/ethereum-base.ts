@@ -163,7 +163,7 @@ export abstract class EthereumBase implements Blockchain {
 
         const pk = keyMap.get(tx.input);
         if (!pk) {
-            console.log(`Private Key not found`);
+            console.log(`Private Key not found for address: ${tx.input}`);
             return;
         }        
 
@@ -233,7 +233,7 @@ export abstract class EthereumBase implements Blockchain {
 
         const pk = keyMap.get(tx.input);
         if (!pk) {
-            console.log(`Private Key not found`);
+            console.log(`Private Key not found for address: ${tx.input}`);
             return;
         }        
         
